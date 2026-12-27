@@ -33,7 +33,7 @@ fi
 POSE_UDP="${POSE_UDP:-}"
 # G305 zoom camera instead of the boresight camera (optional, 1x by default):  sudo G305=1 CAMERA=/dev/video2 ./install_platform_service.sh
 # another zoom: add G305_ZOOM=N
-G305="${G305:-}"; G305_ZOOM="${G305_ZOOM:-}"; CAMERA="${CAMERA:-/dev/video0}"
+G305="${G305:-}"; G305_ZOOM="${G305_ZOOM:-}"; CAMERA="${CAMERA:-}"
 RUN_USER="${SUDO_USER:-}"
 [ -n "$RUN_USER" ] && [ "$RUN_USER" != root ] || { echo "run as your normal user with sudo (not as root directly)"; exit 1; }
 RUN_HOME="$(getent passwd "$RUN_USER" | cut -d: -f6)"

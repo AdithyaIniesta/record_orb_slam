@@ -21,14 +21,42 @@
 #                  The camera's zoom and focus must already be at that zoom and locked. 1x is the recommended zoom for SLAM.
 # Without a terminal (e.g. started by the orbslam-live service) all output goes to ~/orbslam/logs/live_<name>.log.
 set -u
+HERE0="$(cd "$(dirname "$0")" && pwd)"
+# optional settings file next to the repo's ./slam command (POSE_UDP=..., CAMERA=..., G305_ZOOM=...)
+# (values given on the command line win over the file)
+_env_cam="${CAMERA:-}"; _env_zoom="${G305_ZOOM:-}"; _env_udp="${POSE_UDP:-}"; _env_stream="${STREAM:-}"
+[ -f "$HERE0/../slam.conf" ] && . "$HERE0/../slam.conf"
+[ -n "$_env_cam" ] && CAMERA="$_env_cam"; [ -n "$_env_zoom" ] && G305_ZOOM="$_env_zoom"
+[ -n "$_env_udp" ] && POSE_UDP="$_env_udp"; [ -n "$_env_stream" ] && STREAM="$_env_stream"
 STREAM="${STREAM:-1}"
 SLAM_FPS="${SLAM_FPS:-60}"
-CAMERA="${CAMERA:-/dev/video0}"
+CAMERA="${CAMERA:-}"
 DEST="${DEST:-192.168.0.100}"
 POSE_UDP="${POSE_UDP:-}"
 G305="${G305:-}"
 G305_ZOOM="${G305_ZOOM:-}"
 [ -n "$G305_ZOOM" ] && G305=1
+# no camera given: the G305 if it is connected (/dev/zoomcam, or the only YUYV-but-not-UYVY camera, as in
+# jetson-tracking-perception/run_zoom.sh), otherwise the boresight camera on /dev/video0
+if [ -z "$CAMERA" ]; then
+  if [ "$G305" != "0" ]; then
+    if [ -e /dev/zoomcam ]; then CAMERA=/dev/zoomcam
+    else
+      tries=1; [ "$(cut -d. -f1 /proc/uptime)" -lt 120 ] && tries=5   # just after boot the camera can appear late
+      for i in $(seq 1 $tries); do
+        for d in /dev/video[0-9]; do
+          [ -e "$d" ] || continue
+          f=$(v4l2-ctl -d "$d" --list-formats 2>/dev/null)
+          echo "$f" | grep -q "'YUYV'" && ! echo "$f" | grep -q "'UYVY'" && { CAMERA=$d; break; }
+        done
+        [ -n "$CAMERA" ] || [ "$i" = "$tries" ] && break; sleep 2
+      done
+    fi
+    [ -n "$CAMERA" ] && G305=1
+  fi
+  [ -z "$CAMERA" ] && CAMERA=/dev/video0
+  echo "camera: $CAMERA$([ "$G305" = 1 ] && echo ' (G305 zoom camera)')"
+fi
 [ "$G305" = "1" ] && G305_ZOOM="${G305_ZOOM:-1}"          # 1x is the default zoom for SLAM
 CAM_ARGS=(--width 1280 --height 720 --format UYVY --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1)
 HERE="$(cd "$(dirname "$0")" && pwd)"

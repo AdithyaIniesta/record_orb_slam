@@ -1,0 +1,31 @@
+#!/bin/bash
+# Live ORB-SLAM3 on the Jetson - the only command you need.
+#
+#   ./slam              run SLAM now (Ctrl+C stops and saves). Finds the camera by itself:
+#                       the G305 zoom camera at 1x if it is connected, otherwise the boresight camera.
+#   ./slam 3            the same with the G305 at 3x (zoom and focus must already be there)
+#   ./slam platform     Jetson goes on the platform: SLAM starts by itself at every power-on, no screen, no preview
+#   ./slam desk         back on the desk: no auto-start (RigCapture works again)
+#   ./slam status       which mode, and is it running
+#   ./slam log          watch the platform run (Ctrl+C only stops watching)
+#   ./slam stop         stop the platform run (the trajectory is saved)
+#
+# Settings that rarely change go in slam.conf next to this file, e.g.
+#   POSE_UDP=192.168.1.50:5011     send every pose to this address (wireless link)
+#   CAMERA=/dev/video2             force a camera instead of finding it
+# Results: ~/orbslam/live_out    Logs: ~/orbslam/logs
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+P="$HERE/orbslam3/platform"
+case "${1:-}" in
+  "")                       exec bash "$HERE/orbslam3/run_live.sh" ;;
+  [0-9]|[0-9][0-9])         G305_ZOOM="$1" exec bash "$HERE/orbslam3/run_live.sh" ;;
+  platform)
+    [ -f /etc/systemd/system/orbslam-live.service ] || sudo bash "$P/install_platform_service.sh" || exit 1
+    sudo bash "$P/slam_mode.sh" platform ;;
+  desk)                     sudo bash "$P/slam_mode.sh" desk ;;
+  status)                   bash "$P/slam_mode.sh" ;;
+  log)                      tail -f "$(ls -t "$HOME"/orbslam/logs/live_*.log 2>/dev/null | head -1)" ;;
+  stop)                     sudo systemctl stop orbslam-live && echo "stopped (trajectory saved in ~/orbslam/live_out)" ;;
+  *)                        sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

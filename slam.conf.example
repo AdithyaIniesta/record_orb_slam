@@ -1,0 +1,4 @@
+# Copy to slam.conf and edit. Read by ./slam and by the platform auto-start (no reinstall needed).
+#POSE_UDP=192.168.1.50:5011     # send every pose to this address over the network / wireless link
+#CAMERA=/dev/video2             # force a camera instead of finding it automatically
+#G305_ZOOM=1                    # G305 zoom for the platform auto-start (1x is the default)

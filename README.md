@@ -47,41 +47,30 @@ python3 rigcapture/tools/replay_orbslam.py RECORDING_DIR RECORDING_DIR/orbslam_*
 git clone git@github.com:AdithyaIniesta/record_orb_slam.git && cd record_orb_slam
 sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-dev     # the only sudo step for the build
 ./orbslam3/build_orbslam3_jetson.sh                                                    # no root, 20-40 min, installs in ~/orbslam
-sudo ./orbslam3/platform/install_platform_service.sh                                   # only if you will use platform mode
 ```
-To also send the pose over a network / wireless link, give the receiver's address on that last line:
-`sudo POSE_UDP=192.168.1.50:5011 ./orbslam3/platform/install_platform_service.sh`
 
-**Two modes - pick one**
+**Everyday use - one command, from the `record_orb_slam` folder**
+```bash
+./slam              # run SLAM now (Ctrl+C stops and saves). Finds the camera itself: G305 at 1x if connected, else the boresight camera
+./slam 3            # G305 at 3x instead (set the zoom and lock focus first)
+./slam platform     # going on the platform: SLAM starts by itself at every power-on, no screen, no preview video
+./slam desk         # back on the desk: no auto-start, RigCapture works again
+./slam status       # which mode, is it running
+./slam log          # watch it (platform)
+./slam stop         # stop it (platform), the trajectory is saved
+```
+Settings you set once go in `slam.conf` (copy `slam.conf.example`): `POSE_UDP=192.168.1.50:5011` sends every pose over the
+network / wireless link, `CAMERA=/dev/video2` forces a camera. The platform auto-start reads it too - no reinstall.
+Results: `~/orbslam/live_out/` - logs: `~/orbslam/logs/`. Move the camera slowly **sideways** until it is TRACKING.
 
-| | Desk mode (with PC) | Platform mode (no screen) |
-|---|---|---|
-| Use when | testing on the bench | Jetson mounted on the platform |
-| Starts | RigCapture **START LIVE SLAM**, or `./orbslam3/run_live.sh` | by itself at every power-on |
-| Preview video to PC | yes | no (saves CPU) |
-| Switch to it | `sudo ./orbslam3/platform/slam_mode.sh desk` | `sudo ./orbslam3/platform/slam_mode.sh platform` |
-
-Check which mode is on: `./orbslam3/platform/slam_mode.sh`
-
-**Every time**
-1. Power the Jetson, camera on `/dev/video0`.
-2. Move the camera slowly **sideways** (not only turning) until it is TRACKING. Monocular SLAM cannot start while standing still.
-3. Results: trajectories in `~/orbslam/live_out/`, logs in `~/orbslam/logs/`.
-
-**Optional settings for `run_live.sh`** (desk mode, put them in front of the command)
-- `STREAM=0` no preview video  -  `POSE_UDP=HOST:PORT` send poses over the network  -  `SLAM_FPS=60` frames offered to SLAM  -  `CAMERA=/dev/video0`
-- Example: `STREAM=0 POSE_UDP=192.168.1.50:5011 ./orbslam3/run_live.sh`
-
-**G305 zoom camera (1x by default):** `G305=1 CAMERA=/dev/videoN ./orbslam3/run_live.sh` (platform: `sudo G305=1 CAMERA=/dev/videoN ./orbslam3/platform/install_platform_service.sh`). Another zoom: add `G305_ZOOM=N`.
-Settings for every zoom 1x-30x are in `orbslam3/settings/g305/` (1x-8x measured, 9x-30x vendor design values, no distortion); rebuild them with
-`python3 orbslam3/make_g305_settings.py <jetson-tracking-perception>/calibration`. Lock zoom and focus first. Use 1x for SLAM: from about 4x
-the view is too narrow for monocular SLAM to track reliably.
+G305 settings for every zoom 1x-30x: `orbslam3/settings/g305/` (1x-8x measured, 9x-30x vendor design values); rebuild with
+`python3 orbslam3/make_g305_settings.py <jetson-tracking-perception>/calibration`. Use 1x for SLAM: from about 4x the view is too
+narrow for monocular SLAM to track reliably.
 
 **Pose messages** (UDP text, one per line): `P t_ns x y z qx qy qz qw` per tracked frame, `S state fps mean_ms skipped` once a second,
 `N` when a new map starts. Monocular: x y z have no real-world scale until the IMU is added.
 
-**Platform mode, over ssh if needed:** `systemctl status orbslam-live` - `tail -f ~/orbslam/logs/live_*.log` - `sudo systemctl stop orbslam-live` (saves the trajectory).
-Full clocks make it hotter: keep the fan connected.
+Platform mode runs the Jetson at full clocks, which makes it hotter: keep the fan connected.
 
 Speed on an Orin NX: 640x360 with 1000-1500 features, about 30-45 fps (CPU only, no CUDA). Problems met and their fixes: `docs/orbslam3_jetson.md`.
 

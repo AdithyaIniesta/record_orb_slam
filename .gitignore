@@ -16,3 +16,4 @@ rig_capture_config.json
 __pycache__/
 *.log
 kalibr_noros/results/**/*.pdf
+slam.conf
