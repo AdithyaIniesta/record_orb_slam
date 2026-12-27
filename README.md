@@ -46,7 +46,7 @@ sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-d
 ./orbslam3/build_orbslam3_jetson.sh                                                    # once, no root, 20-40 min, installs in ~/orbslam
 ```
 Then press **START LIVE SLAM** in RigCapture: a 3D window shows the camera path. Move the rig slowly **sideways** until it says
-TRACKING. (No GUI: `./orbslam3/run_live.sh`. Headless platform, starts at power-on: `sudo ./orbslam3/platform/install_platform_service.sh` once.) Real-time settings: 640x360, 1500 features, about 27-30 fps on an Orin NX.
+TRACKING. (No GUI: `./orbslam3/run_live.sh`. Headless platform, starts at power-on: `sudo ./orbslam3/platform/install_platform_service.sh` once, then switch any time with `sudo ./orbslam3/platform/slam_mode.sh platform` or `desk`.) Real-time settings: 640x360, 1500 features, about 27-30 fps on an Orin NX.
 Problems met and their fixes: `docs/orbslam3_jetson.md`.
 
 ## Status
