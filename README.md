@@ -72,7 +72,7 @@ Check which mode is on: `./orbslam3/platform/slam_mode.sh`
 - `STREAM=0` no preview video  -  `POSE_UDP=HOST:PORT` send poses over the network  -  `SLAM_FPS=60` frames offered to SLAM  -  `CAMERA=/dev/video0`
 - Example: `STREAM=0 POSE_UDP=192.168.1.50:5011 ./orbslam3/run_live.sh`
 
-**G305 zoom camera:** `G305_ZOOM=1 CAMERA=/dev/videoN ./orbslam3/run_live.sh` (platform: `sudo G305_ZOOM=1 CAMERA=/dev/videoN ./orbslam3/platform/install_platform_service.sh`).
+**G305 zoom camera (1x by default):** `G305=1 CAMERA=/dev/videoN ./orbslam3/run_live.sh` (platform: `sudo G305=1 CAMERA=/dev/videoN ./orbslam3/platform/install_platform_service.sh`). Another zoom: add `G305_ZOOM=N`.
 Settings for every zoom 1x-30x are in `orbslam3/settings/g305/` (1x-8x measured, 9x-30x vendor design values, no distortion); rebuild them with
 `python3 orbslam3/make_g305_settings.py <jetson-tracking-perception>/calibration`. Lock zoom and focus first. Use 1x for SLAM: from about 4x
 the view is too narrow for monocular SLAM to track reliably.

@@ -15,8 +15,9 @@
 #   POSE_UDP=HOST:PORT   send the localisation result over the network (e.g. a wireless link), one small text message
 #                  per tracked frame:  "P t_ns x y z qx qy qz qw"  (camera pose in the map), plus once per second
 #                  "S state fps mean_ms skipped" and "N" when a new map starts. A few hundred bytes per frame.
-#   G305_ZOOM=1    use the MC-G305 zoom camera instead of the boresight camera: 1920x1080 YUYV (Twiga box) and the
-#                  settings file settings/g305/g305_01x.yaml for that zoom (1..30). Set CAMERA too, e.g. CAMERA=/dev/video2.
+#   G305=1         use the MC-G305 zoom camera instead of the boresight camera: 1920x1080 YUYV (Twiga box), zoom 1x
+#                  (settings/g305/g305_01x.yaml). Set CAMERA too, e.g. CAMERA=/dev/video2.
+#   G305_ZOOM=N    another zoom (1..30) instead of the default 1x; implies G305=1.
 #                  The camera's zoom and focus must already be at that zoom and locked. 1x is the recommended zoom for SLAM.
 # Without a terminal (e.g. started by the orbslam-live service) all output goes to ~/orbslam/logs/live_<name>.log.
 set -u
@@ -25,7 +26,10 @@ SLAM_FPS="${SLAM_FPS:-60}"
 CAMERA="${CAMERA:-/dev/video0}"
 DEST="${DEST:-192.168.0.100}"
 POSE_UDP="${POSE_UDP:-}"
+G305="${G305:-}"
 G305_ZOOM="${G305_ZOOM:-}"
+[ -n "$G305_ZOOM" ] && G305=1
+[ "$G305" = "1" ] && G305_ZOOM="${G305_ZOOM:-1}"          # 1x is the default zoom for SLAM
 CAM_ARGS=(--width 1280 --height 720 --format UYVY --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ORB_HOME="${ORB_HOME:-$HOME/orbslam}"
