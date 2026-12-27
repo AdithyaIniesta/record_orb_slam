@@ -52,3 +52,7 @@ separate focal length from distance (a test on our recordings gave a 30 % wrong 
 - `kalibr_calibrate_cameras` / `kalibr_calibrate_imu_camera`: `--bag` may be a directory; no ROS imports;
   new options `--pose-knots-per-second`, `--bias-knots-per-second` (defaults unchanged).
 - `PlotCollection.py`: `wx` GUI optional (headless); `MulticamGraph.py`: edge attribute newer python-igraph needs.
+
+## On a Jetson
+JetPack 5, uses the CUDA OpenCV in `/opt/opencv-4.10.0-cuda`: `./kalibr_noros/setup_kalibr_jetson.sh` (no root; it prints the one
+`sudo apt install` line it needs), then the same `calibrate_imu_camera.sh`. Not yet tested on a device.
