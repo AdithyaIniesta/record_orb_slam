@@ -1,0 +1,49 @@
+%YAML:1.0
+
+# MC-G305 zoom camera at 1x (VISCA zoom position 0x0000), MEASURED in-house (1x_0x0000.json, 44 images, RMS 1.50 px).
+# Lock zoom AND focus at this setting while SLAM runs; any zoom change makes these numbers wrong.
+# Horizontal field of view 49.24 deg. Wide view: the recommended zoom for SLAM.
+
+File.version: "1.0"
+
+Camera.type: "PinHole"
+
+Camera1.fx: 2095.109647
+Camera1.fy: 2095.109647
+Camera1.cx: 1001.491364
+Camera1.cy: 532.515722
+
+Camera1.k1: -0.17165943
+Camera1.k2: 0.08342860
+Camera1.p1: -0.00459090
+Camera1.p2: 0.00335625
+Camera1.k3: 0.22333060
+
+Camera.width: 1920
+Camera.height: 1080
+
+Camera.fps: 60
+
+# gray images
+Camera.RGB: 1
+
+ORBextractor.nFeatures: 1500
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 8
+ORBextractor.minThFAST: 3
+
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -1.8
+Viewer.ViewpointF: 500.0
+
+# processing size: the program resizes with System::GetImageScale(); the intrinsics above stay those of the 1920x1080 image
+Camera.newWidth: 640
+Camera.newHeight: 360

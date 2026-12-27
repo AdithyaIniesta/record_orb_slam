@@ -15,6 +15,9 @@
 #   POSE_UDP=HOST:PORT   send the localisation result over the network (e.g. a wireless link), one small text message
 #                  per tracked frame:  "P t_ns x y z qx qy qz qw"  (camera pose in the map), plus once per second
 #                  "S state fps mean_ms skipped" and "N" when a new map starts. A few hundred bytes per frame.
+#   G305_ZOOM=1    use the MC-G305 zoom camera instead of the boresight camera: 1920x1080 YUYV (Twiga box) and the
+#                  settings file settings/g305/g305_01x.yaml for that zoom (1..30). Set CAMERA too, e.g. CAMERA=/dev/video2.
+#                  The camera's zoom and focus must already be at that zoom and locked. 1x is the recommended zoom for SLAM.
 # Without a terminal (e.g. started by the orbslam-live service) all output goes to ~/orbslam/logs/live_<name>.log.
 set -u
 STREAM="${STREAM:-1}"
@@ -22,10 +25,18 @@ SLAM_FPS="${SLAM_FPS:-60}"
 CAMERA="${CAMERA:-/dev/video0}"
 DEST="${DEST:-192.168.0.100}"
 POSE_UDP="${POSE_UDP:-}"
+G305_ZOOM="${G305_ZOOM:-}"
+CAM_ARGS=(--width 1280 --height 720 --format UYVY --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ORB_HOME="${ORB_HOME:-$HOME/orbslam}"
 CAPTURE="${CAPTURE:-$HERE/../rigcapture/jetson/stereo_capture.py}"; [ -f "$CAPTURE" ] || CAPTURE="$ORB_HOME/wip/rigcapture_jetson/stereo_capture.py"
 SETTINGS="${SETTINGS:-$HERE/settings/orbslam_mono_boresight_live.yaml}"; [ -f "$SETTINGS" ] || SETTINGS="$ORB_HOME/wip/settings/orbslam_mono_boresight_live.yaml"
+if [ -n "$G305_ZOOM" ]; then
+  SETTINGS="$HERE/settings/g305/$(printf 'g305_%02dx.yaml' "$G305_ZOOM")"
+  [ -f "$SETTINGS" ] || { echo "no settings for G305 zoom $G305_ZOOM (1..30): $SETTINGS"; exit 1; }
+  CAM_ARGS=(--width 1920 --height 1080 --format YUYV)
+  echo "G305 zoom camera at ${G305_ZOOM}x: $SETTINGS"
+fi
 FEED=/dev/shm/rig_slam_cam0
 OUT="$ORB_HOME/live_out"; mkdir -p "$OUT" "$ORB_HOME/logs"
 SECS="${1:-0}"
@@ -48,8 +59,7 @@ else
 fi
 rm -f "$FEED"
 cd "$(dirname "$CAPTURE")"
-nohup python3 "$CAPTURE" --left "$CAMERA" --cameras 1 --control-port 5010 "${STREAM_ARGS[@]}" \
-    --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1 \
+nohup python3 "$CAPTURE" --left "$CAMERA" --cameras 1 --control-port 5010 "${STREAM_ARGS[@]}" "${CAM_ARGS[@]}" \
     --record-fps 30 --imu-port auto --imu-rate 100 --slam-feed "$FEED" --slam-feed-fps "$SLAM_FPS" > "$ORB_HOME/logs/capture_live.log" 2>&1 &
 CAP=$!
 trap 'kill $CAP 2>/dev/null; sleep 1; echo "capture program stopped"' EXIT

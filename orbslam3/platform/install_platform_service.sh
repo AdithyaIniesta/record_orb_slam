@@ -31,6 +31,8 @@ fi
 
 # where to send the localisation result (optional):  sudo POSE_UDP=192.168.1.50:5011 ./install_platform_service.sh
 POSE_UDP="${POSE_UDP:-}"
+# G305 zoom camera instead of the boresight camera (optional):  sudo G305_ZOOM=1 CAMERA=/dev/video2 ./install_platform_service.sh
+G305_ZOOM="${G305_ZOOM:-}"; CAMERA="${CAMERA:-/dev/video0}"
 RUN_USER="${SUDO_USER:-}"
 [ -n "$RUN_USER" ] && [ "$RUN_USER" != root ] || { echo "run as your normal user with sudo (not as root directly)"; exit 1; }
 RUN_HOME="$(getent passwd "$RUN_USER" | cut -d: -f6)"
@@ -56,6 +58,8 @@ Environment=HOME=$RUN_HOME
 Environment=STREAM=0
 Environment=SLAM_FPS=60
 Environment=POSE_UDP=$POSE_UDP
+Environment=G305_ZOOM=$G305_ZOOM
+Environment=CAMERA=$CAMERA
 WorkingDirectory=$HERE
 # '+' = run this one step as root: pin all clocks to the maximum
 ExecStartPre=+/usr/bin/jetson_clocks
