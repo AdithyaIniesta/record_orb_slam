@@ -11,6 +11,7 @@
 #       2. waits for the camera, then runs run_live.sh with STREAM=0: no preview video, no H.264 encoding,
 #          no preview rendering - the CPU goes to the camera and SLAM only
 #       3. restarts it if it ever crashes
+#   - with POSE_UDP=HOST:PORT: every pose sent over the network (wireless link) as it is tracked
 #   - trajectories in ~/orbslam/live_out (f_live_N.txt, kf_live_N.txt), logs in ~/orbslam/logs
 #
 # Day to day (over ssh, only if you want to look):
@@ -28,6 +29,8 @@ if [ "${1:-}" = "--remove" ]; then
   echo "orbslam-live removed"; exit 0
 fi
 
+# where to send the localisation result (optional):  sudo POSE_UDP=192.168.1.50:5011 ./install_platform_service.sh
+POSE_UDP="${POSE_UDP:-}"
 RUN_USER="${SUDO_USER:-}"
 [ -n "$RUN_USER" ] && [ "$RUN_USER" != root ] || { echo "run as your normal user with sudo (not as root directly)"; exit 1; }
 RUN_HOME="$(getent passwd "$RUN_USER" | cut -d: -f6)"
@@ -52,6 +55,7 @@ User=$RUN_USER
 Environment=HOME=$RUN_HOME
 Environment=STREAM=0
 Environment=SLAM_FPS=60
+Environment=POSE_UDP=$POSE_UDP
 WorkingDirectory=$HERE
 # '+' = run this one step as root: pin all clocks to the maximum
 ExecStartPre=+/usr/bin/jetson_clocks

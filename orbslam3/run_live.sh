@@ -12,12 +12,16 @@
 #   STREAM=0       no preview video to the PC: no H.264 encoding, no preview rendering (use this on a headless platform)
 #   SLAM_FPS=60    frames per second offered to SLAM (default 60 = every camera frame; SLAM takes the newest one it can handle)
 #   CAMERA=/dev/video0   camera device      DEST=192.168.0.100   PC address for the preview stream (only with STREAM=1)
+#   POSE_UDP=HOST:PORT   send the localisation result over the network (e.g. a wireless link), one small text message
+#                  per tracked frame:  "P t_ns x y z qx qy qz qw"  (camera pose in the map), plus once per second
+#                  "S state fps mean_ms skipped" and "N" when a new map starts. A few hundred bytes per frame.
 # Without a terminal (e.g. started by the orbslam-live service) all output goes to ~/orbslam/logs/live_<name>.log.
 set -u
 STREAM="${STREAM:-1}"
 SLAM_FPS="${SLAM_FPS:-60}"
 CAMERA="${CAMERA:-/dev/video0}"
 DEST="${DEST:-192.168.0.100}"
+POSE_UDP="${POSE_UDP:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ORB_HOME="${ORB_HOME:-$HOME/orbslam}"
 CAPTURE="${CAPTURE:-$HERE/../rigcapture/jetson/stereo_capture.py}"; [ -f "$CAPTURE" ] || CAPTURE="$ORB_HOME/wip/rigcapture_jetson/stereo_capture.py"
@@ -56,6 +60,7 @@ n=$(ls "$OUT"/f_live_*.txt 2>/dev/null | wc -l); NAME="live_$((n + 1))"
 echo ">>> SLAM starting (loading the vocabulary takes ~10 s). Move the rig slowly SIDEWAYS. Ctrl+C to stop. <<<"
 cd "$OUT"
 SECS_ARGS=(); [ "$SECS" != "0" ] && SECS_ARGS=(--seconds "$SECS")
+[ -n "$POSE_UDP" ] && { SECS_ARGS+=(--udp "$POSE_UDP"); echo "sending poses to $POSE_UDP"; }
 if [ -t 1 ]; then
   "$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" "${SECS_ARGS[@]}" 2>&1 | grep -a --line-buffered "\[live\]\|feed:"
 else
