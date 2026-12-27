@@ -41,13 +41,44 @@ python3 rigcapture/tools/replay_orbslam.py RECORDING_DIR RECORDING_DIR/orbslam_*
 `run_mono.sh` prints how many frames got a pose. Monocular without IMU: arbitrary scale, needs sideways motion.
 
 ### Live SLAM on the Jetson (JetPack 5)
+
+**Once, on a new Jetson**
 ```bash
-sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-dev     # once, the only sudo step
-./orbslam3/build_orbslam3_jetson.sh                                                    # once, no root, 20-40 min, installs in ~/orbslam
+git clone git@github.com:AdithyaIniesta/record_orb_slam.git && cd record_orb_slam
+sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-dev     # the only sudo step for the build
+./orbslam3/build_orbslam3_jetson.sh                                                    # no root, 20-40 min, installs in ~/orbslam
+sudo ./orbslam3/platform/install_platform_service.sh                                   # only if you will use platform mode
 ```
-Then press **START LIVE SLAM** in RigCapture: a 3D window shows the camera path. Move the rig slowly **sideways** until it says
-TRACKING. (No GUI: `./orbslam3/run_live.sh`. Headless platform, starts at power-on: `sudo ./orbslam3/platform/install_platform_service.sh` once, then switch any time with `sudo ./orbslam3/platform/slam_mode.sh platform` or `desk`.) Real-time settings: 640x360, 1500 features, about 27-30 fps on an Orin NX.
-Problems met and their fixes: `docs/orbslam3_jetson.md`.
+To also send the pose over a network / wireless link, give the receiver's address on that last line:
+`sudo POSE_UDP=192.168.1.50:5011 ./orbslam3/platform/install_platform_service.sh`
+
+**Two modes - pick one**
+
+| | Desk mode (with PC) | Platform mode (no screen) |
+|---|---|---|
+| Use when | testing on the bench | Jetson mounted on the platform |
+| Starts | RigCapture **START LIVE SLAM**, or `./orbslam3/run_live.sh` | by itself at every power-on |
+| Preview video to PC | yes | no (saves CPU) |
+| Switch to it | `sudo ./orbslam3/platform/slam_mode.sh desk` | `sudo ./orbslam3/platform/slam_mode.sh platform` |
+
+Check which mode is on: `./orbslam3/platform/slam_mode.sh`
+
+**Every time**
+1. Power the Jetson, camera on `/dev/video0`.
+2. Move the camera slowly **sideways** (not only turning) until it is TRACKING. Monocular SLAM cannot start while standing still.
+3. Results: trajectories in `~/orbslam/live_out/`, logs in `~/orbslam/logs/`.
+
+**Optional settings for `run_live.sh`** (desk mode, put them in front of the command)
+- `STREAM=0` no preview video  -  `POSE_UDP=HOST:PORT` send poses over the network  -  `SLAM_FPS=60` frames offered to SLAM  -  `CAMERA=/dev/video0`
+- Example: `STREAM=0 POSE_UDP=192.168.1.50:5011 ./orbslam3/run_live.sh`
+
+**Pose messages** (UDP text, one per line): `P t_ns x y z qx qy qz qw` per tracked frame, `S state fps mean_ms skipped` once a second,
+`N` when a new map starts. Monocular: x y z have no real-world scale until the IMU is added.
+
+**Platform mode, over ssh if needed:** `systemctl status orbslam-live` - `tail -f ~/orbslam/logs/live_*.log` - `sudo systemctl stop orbslam-live` (saves the trajectory).
+Full clocks make it hotter: keep the fan connected.
+
+Speed on an Orin NX: 640x360 with 1000-1500 features, about 30-45 fps (CPU only, no CUDA). Problems met and their fixes: `docs/orbslam3_jetson.md`.
 
 ## Status
 - Verified: RigCapture (Windows 11, exe builds from scratch, IMU 100 Hz, live SLAM button + 3D view), Kalibr camera-IMU on real recordings,
