@@ -1700,8 +1700,9 @@ class App(object):
             c.start()
         self.imu.start()
         self.pairer.start()
-        for p in self.previews:
-            p.start()
+        if not a.no_stream:                # no preview stream -> do not render previews at all (saves CPU on a headless platform)
+            for p in self.previews:
+                p.start()
         if self.slam_feed is not None:
             self.slam_feed.start()
             print("SLAM feed: newest cam%d frame -> %s at up to %g fps" % (self.slam_feed.cam.index, a.slam_feed, a.slam_feed_fps))

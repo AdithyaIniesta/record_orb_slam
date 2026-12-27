@@ -7,7 +7,17 @@
 # 2. starts mono_live; it prints one line per second: speed, tracking time, skipped frames, state
 #    Hold the rig and move it slowly SIDEWAYS (not only turning) until it says TRACKING.
 # 3. Ctrl+C: SLAM stops and saves f_<name>.txt / kf_<name>.txt in ~/orbslam/live_out, the capture program is stopped.
+#
+# Options (environment variables):
+#   STREAM=0       no preview video to the PC: no H.264 encoding, no preview rendering (use this on a headless platform)
+#   SLAM_FPS=60    frames per second offered to SLAM (default 60 = every camera frame; SLAM takes the newest one it can handle)
+#   CAMERA=/dev/video0   camera device      DEST=192.168.0.100   PC address for the preview stream (only with STREAM=1)
+# Without a terminal (e.g. started by the orbslam-live service) all output goes to ~/orbslam/logs/live_<name>.log.
 set -u
+STREAM="${STREAM:-1}"
+SLAM_FPS="${SLAM_FPS:-60}"
+CAMERA="${CAMERA:-/dev/video0}"
+DEST="${DEST:-192.168.0.100}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ORB_HOME="${ORB_HOME:-$HOME/orbslam}"
 CAPTURE="${CAPTURE:-$HERE/../rigcapture/jetson/stereo_capture.py}"; [ -f "$CAPTURE" ] || CAPTURE="$ORB_HOME/wip/rigcapture_jetson/stereo_capture.py"
@@ -23,11 +33,20 @@ if pgrep -f "^python3 .*stereo_capture" > /dev/null; then
   for i in $(seq 1 10); do pgrep -f "^python3 .*stereo_capture" > /dev/null || break; sleep 1; done
   pgrep -f "^python3 .*stereo_capture" > /dev/null && { echo "it did not stop - stop it by hand (close its window or: pkill -f stereo_capture.py)"; exit 1; }
 fi
+# at boot the camera can appear a few seconds after this script starts
+for i in $(seq 1 60); do [ -e "$CAMERA" ] && break; [ "$i" = 1 ] && echo "waiting for $CAMERA ..."; sleep 1; done
+[ -e "$CAMERA" ] || { echo "no camera at $CAMERA"; exit 1; }
+
+if [ "$STREAM" = "0" ]; then
+  STREAM_ARGS=(--no-stream)
+else
+  STREAM_ARGS=(--dest "$DEST" --left-port 5000 --preview-width 640 --preview-fps 15 --stream-kbps 3000)
+fi
 rm -f "$FEED"
 cd "$(dirname "$CAPTURE")"
-nohup python3 "$CAPTURE" --left /dev/video0 --cameras 1 --dest 192.168.0.100 --left-port 5000 --control-port 5010 \
-    --preview-width 640 --preview-fps 15 --stream-kbps 3000 --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1 \
-    --record-fps 30 --imu-port auto --imu-rate 100 --slam-feed "$FEED" --slam-feed-fps 30 > "$ORB_HOME/logs/capture_live.log" 2>&1 &
+nohup python3 "$CAPTURE" --left "$CAMERA" --cameras 1 --control-port 5010 "${STREAM_ARGS[@]}" \
+    --set-ctrl exposure_auto=1 --set-ctrl exposure_absolute=40 --set-ctrl gain=1 \
+    --record-fps 30 --imu-port auto --imu-rate 100 --slam-feed "$FEED" --slam-feed-fps "$SLAM_FPS" > "$ORB_HOME/logs/capture_live.log" 2>&1 &
 CAP=$!
 trap 'kill $CAP 2>/dev/null; sleep 1; echo "capture program stopped"' EXIT
 for i in $(seq 1 20); do [ -e "$FEED" ] && break; sleep 0.5; done
@@ -36,5 +55,14 @@ for i in $(seq 1 20); do [ -e "$FEED" ] && break; sleep 0.5; done
 n=$(ls "$OUT"/f_live_*.txt 2>/dev/null | wc -l); NAME="live_$((n + 1))"
 echo ">>> SLAM starting (loading the vocabulary takes ~10 s). Move the rig slowly SIDEWAYS. Ctrl+C to stop. <<<"
 cd "$OUT"
-"$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" ${SECS:+--seconds $SECS} 2>&1 | grep -a --line-buffered "\[live\]\|feed:"
+SECS_ARGS=(); [ "$SECS" != "0" ] && SECS_ARGS=(--seconds "$SECS")
+if [ -t 1 ]; then
+  "$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" "${SECS_ARGS[@]}" 2>&1 | grep -a --line-buffered "\[live\]\|feed:"
+else
+  # no terminal: write straight to a file. (A pipe could close first when the service is stopped, and a write into a
+  # closed pipe would kill mono_live before it saves the trajectory.)
+  echo "SLAM log: $ORB_HOME/logs/live_$NAME.log"
+  "$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" "${SECS_ARGS[@]}" \
+      > "$ORB_HOME/logs/live_$NAME.log" 2>&1
+fi
 ls -la "$OUT"/*"$NAME"* 2>/dev/null
