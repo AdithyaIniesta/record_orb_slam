@@ -104,7 +104,9 @@ cd "$OUT"
 SECS_ARGS=(); [ "$SECS" != "0" ] && SECS_ARGS=(--seconds "$SECS")
 [ -n "$POSE_UDP" ] && { SECS_ARGS+=(--udp "$POSE_UDP"); echo "sending poses to $POSE_UDP"; }
 if [ -t 1 ]; then
-  "$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" "${SECS_ARGS[@]}" 2>&1 | grep -a --line-buffered "\[live\]\|feed:"
+  # grep must ignore Ctrl+C: if it dies first, mono_live is killed by the closed pipe before it saves the trajectory
+  "$ORB_HOME/apps/mono_live" "$ORB_HOME/orbslam3/Vocabulary/ORBvoc.txt" "$SETTINGS" --shm "$FEED" --name "$NAME" "${SECS_ARGS[@]}" 2>&1 \
+    | (trap '' INT; exec grep -a --line-buffered "\[live\]\|feed:")
 else
   # no terminal: write straight to a file. (A pipe could close first when the service is stopped, and a write into a
   # closed pipe would kill mono_live before it saves the trajectory.)
