@@ -1,0 +1,36 @@
+orinnx1@ubuntu:~/record_orb_slam$ ./slam 1
+camera: /dev/video0 (G305 zoom camera)
+G305 zoom camera at 1x: /home/orinnx1/record_orb_slam/orbslam3/settings/g305/g305_01x.yaml
+>>> SLAM starting (loading the vocabulary takes ~10 s). Move the rig slowly SIDEWAYS. Ctrl+C to stop. <<<
+feed: 1920x1080 gray
+[live]  10.4 fps processed | track mean  96.0 ms worst 109.7 | skipped 48 | initialising
+[live]  14.2 fps processed | track mean  70.3 ms worst  93.4 | skipped 49 | initialising
+[live]  12.7 fps processed | track mean  78.6 ms worst  95.2 | skipped 48 | initialising
+[live]  11.3 fps processed | track mean  87.9 ms worst 105.7 | skipped 51 | initialising
+[live]  20.0 fps processed | track mean  49.7 ms worst 167.8 | skipped 45 | TRACKING
+[live]  46.2 fps processed | track mean  21.3 ms worst  24.1 | skipped 14 | TRACKING
+[live]  45.8 fps processed | track mean  21.5 ms worst  23.1 | skipped 14 | TRACKING
+[live]  45.9 fps processed | track mean  21.5 ms worst  22.9 | skipped 15 | TRACKING
+[live]  46.9 fps processed | track mean  21.0 ms worst  23.7 | skipped 13 | TRACKING
+[live]  43.3 fps processed | track mean  22.7 ms worst  24.4 | skipped 17 | TRACKING
+[live]  46.8 fps processed | track mean  21.1 ms worst  23.9 | skipped 13 | TRACKING
+[live]  45.0 fps processed | track mean  21.9 ms worst  24.7 | skipped 15 | TRACKING
+[live]  45.8 fps processed | track mean  21.5 ms worst  24.0 | skipped 15 | TRACKING
+[live]  43.8 fps processed | track mean  22.5 ms worst  25.5 | skipped 16 | TRACKING
+[live]  43.4 fps processed | track mean  22.7 ms worst  25.8 | skipped 17 | TRACKING
+[live]  44.0 fps processed | track mean  22.4 ms worst  25.2 | skipped 16 | TRACKING
+[live]  44.6 fps processed | track mean  22.0 ms worst  24.9 | skipped 15 | TRACKING
+[live]  48.3 fps processed | track mean  20.3 ms worst  22.0 | skipped 12 | TRACKING
+[live]  48.9 fps processed | track mean  20.1 ms worst  22.3 | skipped 11 | TRACKING
+[live]  45.3 fps processed | track mean  21.8 ms worst  38.6 | skipped 15 | TRACKING
+[live]  40.5 fps processed | track mean  24.3 ms worst  28.4 | skipped 20 | TRACKING
+[live]  45.1 fps processed | track mean  21.8 ms worst  27.2 | skipped 15 | TRACKING
+[live]  45.8 fps processed | track mean  21.4 ms worst  27.4 | skipped 15 | TRACKING
+[live]  40.4 fps processed | track mean  24.4 ms worst  26.7 | skipped 20 | TRACKING
+[live]  52.8 fps processed | track mean  18.5 ms worst  21.6 | skipped 7 | TRACKING
+[live]  53.8 fps processed | track mean  18.2 ms worst  20.2 | skipped 6 | TRACKING
+[live]  48.8 fps processed | track mean  20.1 ms worst  22.9 | skipped 11 | TRACKING
+[live]  44.7 fps processed | track mean  22.0 ms worst  24.4 | skipped 15 | TRACKING
+^C[live] 1174 frames processed, 584 skipped (camera was faster), 21 torn reads | mean 24.6 ms, median 21.5, 95th 29.4, max 167.8 | last state 2
+-rw-rw-r-- 1 orinnx1 orinnx1 117376 Dec 30 16:07 /home/orinnx1/orbslam/live_out/f_live_3.txt
+-rw-rw-r-- 1 orinnx1 orinnx1   3779 Dec 30 16:07 /home/orinnx1/orbslam/live_out/kf_live_3.txt
