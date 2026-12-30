@@ -27,6 +27,8 @@ Every day:
 ```
 Move the camera **sideways** until it tracks. Results: `~/orbslam/live_out/`. More: `docs/live_slam.md`.
 
+**See a run in 3D:** open `orbslam3/trajectory_viewer.html` in a browser and pick `f_live_N.txt` and `kf_live_N.txt` together.
+
 ## Recording (Windows)
 `rigcapture\build_gui.bat` once, then run `RigCapture.exe`: Jetson IP, **START RECORDING**, **Copy to PC**. Needs GStreamer.
 More: `docs/rigcapture_notes.md`.
