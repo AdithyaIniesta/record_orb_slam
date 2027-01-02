@@ -13,7 +13,7 @@ Record camera + IMU on a Jetson rig, calibrate, run ORB-SLAM3.
 Once:
 ```bash
 git clone git@github.com:AdithyaIniesta/record_orb_slam.git && cd record_orb_slam
-sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-dev
+sudo apt install -y libssl-dev libboost-serialization-dev libglew-dev libepoxy-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 ./orbslam3/build_orbslam3_jetson.sh
 ```
 
@@ -21,12 +21,27 @@ Every day:
 ```bash
 ./slam              # run now (Ctrl+C stops)
 ./slam 3            # G305 at 3x
-./slam imu          # with a VectorNav IMU (docs/vectornav_imu.md)
+./slam imu          # with the VectorNav IMU, see below
 ./slam platform     # auto-start at power-on, no screen
 ./slam desk         # back to desk
 ./slam status | log | stop
 ```
 Move the camera **sideways** until it tracks. Results: `~/orbslam/live_out/`. More: `docs/live_slam.md`.
+
+## Live SLAM with the VectorNav IMU
+Gives real-world scale. Uses the G305 at 1x if it is connected, otherwise the boresight camera.
+
+Once, and again whenever the IMU or camera is moved (AprilGrid fixed to a wall, bright light):
+```bash
+./slam imu test     # still and flat: about 200 Hz, |a| about 9.81, lost 0
+./slam imu calib    # records camera + IMU for 90 s
+bash kalibr_noros/calibrate_imu_camera.sh ~/recordings/vn_g305_01x_1
+```
+Then:
+```bash
+./slam imu
+```
+Move in all directions until it shows `TRACKING, metric`. More: `docs/vectornav_imu.md`.
 
 ## Recording (Windows)
 `rigcapture\build_gui.bat` once, then run `RigCapture.exe`: Jetson IP, **START RECORDING**, **Copy to PC**. Needs GStreamer.
@@ -46,4 +61,5 @@ sudo ./orbslam3/build_orbslam3.sh
 ```
 
 ## Status
-Done: recording, Kalibr, ORB-SLAM3 in WSL and live on Orin NX. Next: SLAM with the IMU.
+Done: recording, Kalibr, ORB-SLAM3 in WSL and live on Orin NX.
+SLAM with the VectorNav: tested in simulation only. Next: test it on the Jetson with the G305.
