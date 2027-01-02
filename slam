@@ -4,8 +4,8 @@
 #   ./slam              run SLAM now (Ctrl+C stops and saves). Finds the camera by itself:
 #                       the G305 zoom camera at 1x if it is connected, otherwise the boresight camera.
 #   ./slam 3            the same with the G305 at 3x (zoom and focus must already be there)
-#   ./slam imu          boresight camera + VectorNav IMU, metric scale (docs/vectornav_imu.md)
-#   ./slam imu test     only check the IMU
+#   ./slam imu          the same cameras + VectorNav IMU, metric scale (docs/vectornav_imu.md)
+#   ./slam imu calib    record camera + IMU for the calibration        ./slam imu test   only check the IMU
 #   ./slam platform     Jetson goes on the platform: SLAM starts by itself at every power-on, no screen, no preview
 #   ./slam desk         back on the desk: no auto-start (RigCapture works again)
 #   ./slam status       which mode, and is it running
