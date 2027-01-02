@@ -9,7 +9,8 @@
 #
 # The board must stand still and be seen by the chosen camera; only the rig moves.
 # Result: results/<recording>_<cam>/*-camchain-imucam.yaml  (T_cam_imu = IMU -> camera, timeshift_cam_imu: t_imu = t_cam + shift)
-# Env: PREFIX (Kalibr install, default /opt/kalibr_noros), WORK (scratch, default /tmp/kalibr_work)
+# Env: VECTORNAV=FILE.csv uses that VectorNav recording (docs/vectornav_imu.md) instead of the recording's Cube IMU; result in <name>_vectornav
+#      PREFIX (Kalibr install, default /opt/kalibr_noros), WORK (scratch, default /tmp/kalibr_work)
 set -euo pipefail
 REC="$(cd "${1:?usage: $0 RECORDING_DIR [cam0|cam1] [TARGET.yaml]}" && pwd)"
 CAM="${2:-cam0}"
@@ -19,10 +20,13 @@ TARGET="${3:-$HERE/inputs/aprilgrid_kalibr_6x4_50mm_A3.yaml}"
 WORK="${WORK:-/tmp/kalibr_work}"
 RUN="$PREFIX/kalibr-run"; [ -x "$RUN" ] || RUN="$PREFIX/run.sh"
 [ -x "$RUN" ] || { echo "Kalibr not found in $PREFIX - run: sudo ./setup_kalibr_noros.sh (Jetson: ./setup_kalibr_jetson.sh)"; exit 1; }
-NAME="$(basename "$REC")_$CAM"
+IMU_CSV="$REC/mav0/imu0/data.csv"
+[ -n "${VECTORNAV:-}" ] && IMU_CSV="$(realpath "$VECTORNAV")"
+[ -f "$IMU_CSV" ] || { echo "no IMU data: $IMU_CSV"; exit 1; }
+NAME="$(basename "$REC")_$CAM${VECTORNAV:+_vectornav}"
 DS="$WORK/$NAME"
 rm -rf "$DS"; mkdir -p "$DS/mav0/$CAM" "$DS/mav0/imu0"
-ln -s "$REC/mav0/imu0/data.csv" "$DS/mav0/imu0/data.csv"
+ln -s "$IMU_CSV" "$DS/mav0/imu0/data.csv"
 
 case "$CAM" in
   cam0) CAMCHAIN="$HERE/inputs/camchain_6mm_boresight.yaml"; ln -s "$REC/mav0/cam0/data" "$DS/mav0/cam0/data" ;;
@@ -56,8 +60,9 @@ print(100 if hz >= 70 else 40)
 PY
 )
 IMU="$HERE/inputs/imu_cube_${RATE}hz.yaml"
+[ -n "${VECTORNAV:-}" ] && { RATE=100; IMU="$HERE/inputs/imu_vectornav_200hz.yaml"; }
 POSE_KNOTS=$RATE; BIAS_KNOTS=$((RATE / 2))
-echo "recording $REC | $CAM | IMU $RATE Hz | spline knots $POSE_KNOTS/$BIAS_KNOTS per s | target $(basename "$TARGET")"
+echo "recording $REC | $CAM | $(basename "$IMU") | spline knots $POSE_KNOTS/$BIAS_KNOTS per s | target $(basename "$TARGET")"
 
 cd "$WORK"
 "$RUN" kalibr_calibrate_imu_camera --bag "$DS" --bag-freq 20 --timeoffset-padding 0.08 \

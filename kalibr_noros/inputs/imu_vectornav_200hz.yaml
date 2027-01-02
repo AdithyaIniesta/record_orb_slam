@@ -1,0 +1,13 @@
+# Kalibr IMU noise model: VectorNav VN-100 (VN-200/300 have the same class of IMU), factory-calibrated output at 200 Hz.
+#
+# STARTING VALUES, not Allan-variance results: about 10x the noise densities of the VN-100 data sheet
+# (gyro 0.0035 deg/s/sqrt(Hz) = 6.1e-5 rad/s/sqrt(Hz), accel 0.14 mg/sqrt(Hz) = 1.4e-3 m/s^2/sqrt(Hz)), the usual margin for
+# vibration and unmodelled effects. Random walks are typical MEMS values, inflated.
+# To replace them: record the sensor motionless for 2-3 h (mono_inertial_vn --imu-test FILE.csv) and run an Allan-variance tool.
+rostopic: /imu0
+update_rate: 200.0
+
+accelerometer_noise_density: 1.4e-02   # [m/s^2/sqrt(Hz)]
+accelerometer_random_walk:   2.0e-04   # [m/s^3/sqrt(Hz)]
+gyroscope_noise_density:     6.0e-04   # [rad/s/sqrt(Hz)]
+gyroscope_random_walk:       1.0e-05   # [rad/s^2/sqrt(Hz)]

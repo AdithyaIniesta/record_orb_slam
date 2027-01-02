@@ -21,6 +21,7 @@ Every day:
 ```bash
 ./slam              # run now (Ctrl+C stops)
 ./slam 3            # G305 at 3x
+./slam imu          # with a VectorNav IMU (docs/vectornav_imu.md)
 ./slam platform     # auto-start at power-on, no screen
 ./slam desk         # back to desk
 ./slam status | log | stop
